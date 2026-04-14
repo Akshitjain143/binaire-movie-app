@@ -1,0 +1,6 @@
+{
+  "name": "Binaire Movie App",
+  "description": "A Netflix-style desktop app UI for short-form media, featuring lazy loading, search, and Firebase authentication.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

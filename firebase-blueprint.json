@@ -1,0 +1,54 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "WatchHistoryItem": {
+      "title": "Watch History Item",
+      "description": "A movie or show the user has watched",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "movieId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "movieData": { "type": "object" }
+      },
+      "required": ["userId", "movieId", "timestamp"]
+    },
+    "WatchlistItem": {
+      "title": "Watchlist Item",
+      "description": "A movie or show the user wants to watch",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "movieId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "movieData": { "type": "object" }
+      },
+      "required": ["userId", "movieId", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents"
+    },
+    "/users/{userId}/watchHistory/{historyId}": {
+      "schema": "WatchHistoryItem",
+      "description": "User's watch history"
+    },
+    "/users/{userId}/watchlist/{watchlistId}": {
+      "schema": "WatchlistItem",
+      "description": "User's watchlist"
+    }
+  }
+}

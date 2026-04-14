@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - uid: string (required)
+    //   - email: string (required, email format)
+    //   - displayName: string (optional)
+    //   - photoURL: string (optional)
+    //
+    // Collection: users/{userId}/watchHistory
+    // Document ID: {historyId}
+    // Fields:
+    //   - userId: string (required)
+    //   - movieId: string (required)
+    //   - timestamp: timestamp (required)
+    //   - movieData: map (optional)
+    //
+    // Collection: users/{userId}/watchlist
+    // Document ID: {watchlistId}
+    // Fields:
+    //   - userId: string (required)
+    //   - movieId: string (required)
+    //   - timestamp: timestamp (required)
+    //   - movieData: map (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email']) &&
+             data.uid is string &&
+             data.email is string && isValidEmail(data.email);
+    }
+
+    function isValidHistoryItem(data) {
+      return data.keys().hasAll(['userId', 'movieId', 'timestamp']) &&
+             data.userId == request.auth.uid &&
+             data.movieId is string &&
+             data.timestamp is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+
+      match /watchHistory/{historyId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHistoryItem(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+
+      match /watchlist/{watchlistId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidHistoryItem(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}
